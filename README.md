@@ -1,70 +1,305 @@
-# Getting Started with Create React App
+Booking System UI
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## 📌 Overview
+This project is a **React-based Booking System UI** that allows users to manage therapist bookings through a calendar interface.
 
-## Available Scripts
+### ✨ Features
+- 📅 Calendar-based scheduling (therapists vs time slots)
+- ➕ Create booking
+- ❌ Cancel booking
+- 🔍 Search therapists
+- ⚡ High-performance rendering (virtualized grid)
+- 🔌 Supports GraphQL (Apollo Client) + Mock Data fallback
 
-In the project directory, you can run:
+---
 
-### `npm start`
+## 🏗️ Tech Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- React (Class Components)
+- Material UI (MUI)
+- react-window (Virtualization)
+- Apollo Client (GraphQL - currently disabled)
+- Mock Data (used due to CORS issues)
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+---
 
-### `npm test`
+## 📂 Project Structure
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
 
-### `npm run build`
+src/
+├── components/
+│ ├── CalendarGrid.js
+│ ├── BookingForm.js
+│ ├── BookingPanel.js
+│
+├── services/
+│ ├── apolloClient.js
+│ ├── authService.js
+│
+├── graphql/
+│ ├── queries.js
+│ ├── mutations.js
+│
+├── utils/
+│ ├── mockData.js
+│ ├── timeHelpers.js
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+---
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## 📅 CalendarGrid
 
-### `npm run eject`
+### 🔹 Description
+Displays bookings in a grid format:
+- Rows → Time slots (15 min intervals)
+- Columns → Therapists
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+---
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### ⚡ Performance Optimizations
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+#### ❌ Problem
+Lag due to:
+- Large DOM rendering
+- `.find()` inside each cell
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+#### ✅ Solution
 
-## Learn More
+**1. Virtualization using react-window**
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+import { FixedSizeGrid as Grid } from 'react-window';
 
-To learn React, check out the [React documentation](https://reactjs.org/).
 
-### Code Splitting
+**2. Optimized lookup using bookingMap**
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+const key = ${therapistId}_${rowIndex};
+const booking = bookingMap[key];
 
-### Analyzing the Bundle Size
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+**3. Fixed grid width**
 
-### Making a Progressive Web App
+width={window.innerWidth - 20}
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
 
-### Advanced Configuration
+**4. Overscan for smooth scrolling**
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+overscanRowCount={2}
+overscanColumnCount={1}
 
-### Deployment
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+---
 
-### `npm run build` fails to minify
+## 🧾 BookingForm
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+### 🔹 Description
+Form to create a new booking.
+
+---
+
+### ✅ Fields
+- Customer Name
+- Email
+- Phone
+- Therapist
+- Service
+- Date
+- Time
+- Duration
+- Room
+- Notes
+
+---
+
+### ✅ Validation
+
+| Field | Rule |
+|------|------|
+| Name | Required |
+| Email | Valid format |
+| Phone | 10-digit |
+| Therapist | Required |
+| Service | Required |
+| Duration | > 0 |
+
+---
+
+### 🧠 UX Improvements
+- Inline error messages
+- Better spacing (Figma-aligned)
+- Disabled invalid submission
+
+---
+
+### 🔄 Data Handling
+
+#### Mock Mode (Active)
+
+this.props.onSuccess(newBooking);
+
+
+#### GraphQL Mode (Commented)
+
+client.mutate({
+mutation: CREATE_BOOKING,
+variables: { input }
+});
+
+
+---
+
+## ❌ BookingPanel
+
+### 🔹 Description
+Displays booking details and allows cancellation.
+
+### Features
+- View booking info
+- Cancel booking
+- Prevent duplicate cancellation
+
+---
+
+## 🔌 GraphQL + Apollo Client
+
+### 📍 Apollo Setup
+
+import { ApolloClient, InMemoryCache } from '@apollo/client';
+
+export const client = new ApolloClient({
+uri: 'https://your-api-url
+',
+cache: new InMemoryCache(),
+credentials: 'include'
+});
+
+
+---
+
+### 📥 Example Query
+
+query GET_SCHEDULE {
+therapists {
+id
+name
+}
+bookings {
+id
+startTime
+}
+}
+
+
+---
+
+### 📤 Example Mutation
+
+mutation CREATE_BOOKING($input: BookingInput!) {
+createBooking(input: $input) {
+id
+status
+}
+}
+
+
+---
+
+## ⚠️ CORS Issue & Mock Data
+
+### ❗ Problem
+Frontend API calls failed due to:
+- CORS restrictions
+- Missing credentials
+- No CSRF token
+
+---
+
+### ✅ Solution: Mock Data
+
+
+export const generateMockData = () => ({
+therapists: [...],
+bookings: [...]
+});
+
+
+---
+
+### 🔄 Switching Modes
+
+#### Mock Mode
+
+const data = generateMockData();
+
+
+#### GraphQL Mode
+
+const { data } = await client.query({...});
+
+
+---
+
+## 🔐 Backend Requirements (for real APIs)
+
+Backend must:
+
+- Enable CORS for `localhost:3000`
+- Allow credentials
+- Return CSRF cookie
+
+---
+
+## 🚀 Performance Summary
+
+| Optimization | Impact |
+|-------------|--------|
+| react-window | High |
+| bookingMap | Eliminates lag |
+| Fixed width | Smooth scrolling |
+| Overscan tuning | Better UX |
+
+---
+
+## 🎯 Current Status
+
+| Feature | Status |
+|--------|--------|
+| Calendar Grid | ✅ Done |
+| Create Booking | ✅ Done |
+| Cancel Booking | ✅ Done |
+| GraphQL Integration | ⚠️ Blocked by backend |
+| Mock Data | ✅ Active |
+| Performance | ✅ Optimized |
+
+---
+
+## 🔮 Future Improvements
+
+- Drag & drop bookings
+- Resize booking duration
+- Sticky headers
+- Real-time updates
+- Backend integration
+
+---
+
+## 📌 Conclusion
+
+This project demonstrates:
+- Scalable UI architecture
+- Performance optimization using virtualization
+- Flexible API handling (GraphQL + Mock)
+- Real-world issue handling (CORS)
+
+---
+
+## 💡 How to Run
+
+
+npm install
+npm start
+
+
+---
+
+## 👨‍💻 Author
+Your Booking System UI Implementation
